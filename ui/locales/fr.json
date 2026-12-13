@@ -1,0 +1,62 @@
+{
+	"designStatus": {
+		"created": "Créé",
+		"edited": "Modifié",
+		"exported": "Exporté"
+	},
+	"designCard": {
+		"open": "Ouvrir dans Canva",
+		"refine": "Affiner",
+		"changeText": "Changer le texte",
+		"changeColours": "Changer les couleurs",
+		"resize": "Redimensionner",
+		"message": {
+			"text": "Change le texte de mon design Canva « {title} » (id {id}).",
+			"colours": "Change les couleurs de mon design Canva « {title} » (id {id}).",
+			"resize": "Redimensionne mon design Canva « {title} » (id {id})."
+		},
+		"thumbnail": "Aperçu de {title}",
+		"refused": "Cette carte de design a été refusée",
+		"showData": "Afficher les données",
+		"problem": {
+			"notObject": "La carte n'est pas un objet",
+			"missing": "{field} est absent",
+			"type": "{field} n'a pas le bon type",
+			"invalid": "{field} n'est pas valide",
+			"not-https": "{field} doit être une adresse https",
+			"host": "{field} doit être une adresse de canva.com",
+			"unknown": "{field} n'est pas un champ connu",
+			"status": "{field} n'est pas un statut connu"
+		}
+	},
+	"designs": {
+		"search": "Rechercher par titre",
+		"status": "Statut",
+		"allStatuses": "Tous les statuts",
+		"list": "Designs",
+		"empty": "Aucun design pour l'instant. Demandez un design Canva à l'assistant, il apparaîtra ici.",
+		"noMatch": "Aucun design ne correspond.",
+		"open": "Ouvrir dans Canva",
+		"refine": "Affiner",
+		"refineMessage": "Affine mon design Canva « {title} » (id {id}).",
+		"delete": "Supprimer",
+		"deleteTitle": "Retirer ce design de la liste ?",
+		"deleteBody": "Seul « {title} » est retiré de cette liste. Le design reste dans votre compte Canva.",
+		"cancel": "Annuler",
+		"removed": "Retiré de la liste",
+		"unreadable": "{count, plural, one {# design enregistré n'a pas pu être lu} other {# designs enregistrés n'ont pas pu être lus}}",
+		"loadFailed": "Les designs n'ont pas pu être chargés : {message}",
+		"thumbnail": "Aperçu de {title}",
+		"setup": {
+			"title": "Activez le serveur Canva et connectez-vous",
+			"intro": "Les designs sont créés par le serveur de Canva. Vous vous connectez une fois à votre compte Canva ; rien n'est conservé ici.",
+			"step1": "Ouvrez le module MCP et clés d’API.",
+			"step2": "Trouvez Canva sous ce Graft.",
+			"step3": "Appuyez sur Se connecter et connectez-vous à Canva.",
+			"step4": "Activez le serveur pour votre chat.",
+			"step5": "Rechargez le chat.",
+			"help": "Demander de l'aide à l'assistant",
+			"helpMessage": "Aide-moi à activer le serveur Canva et à me connecter."
+		}
+	}
+}

@@ -1,0 +1,107 @@
+# Hosted deploy of this default Graft: control plane + Caddy (automatic HTTPS). Fill in .env (copy .env.example), then:
+#   docker compose up -d
+# AFE Core is pulled from the registry at the `afe:` version of afe.yaml (change it here too when you upgrade). To build it
+# yourself instead (a fork, no registry access): see AFE's docs/hosting.md ("Build the image yourself") and set AFE_IMAGE.
+# Users' workers are Docker containers the control plane starts from this same image (AFE's docs/hosting.md).
+services:
+  afe:
+    image: ${AFE_IMAGE:-ghcr.io/plantaeart/afe:0.57.0}
+    restart: unless-stopped
+    command: ['afe', '--host', '0.0.0.0', '--port', '3000']
+    environment:
+      PORT: '3000'
+      # With podman and a rootless user the app is not on 443: afe deploy podman saves the full origin (AFE's docs/hosting.md).
+      ORIGIN: ${AFE_ORIGIN:-https://${AFE_DOMAIN:-localhost}}
+      AFE_DEFAULT_GRAFT: /graft
+      # The login mode in this deploy is AFE_AUTH (default accounts): `auth:` in afe.yaml only applies when AFE_AUTH is unset.
+      # A plugin needs AFE_AUTH=/graft/auth/x.ts in .env.
+      AFE_AUTH: ${AFE_AUTH:-accounts}
+      # Names every container, volume and network of this AFE's workers: two AFEs on one Docker daemon set different ones.
+      AFE_INSTANCE: ${AFE_INSTANCE:-afe}
+      # The Caddy service below: only it may set x-forwarded-* (a user's container on another network cannot).
+      AFE_TRUST_PROXY: caddy
+      AFE_GIT_TOKEN: ${AFE_GIT_TOKEN:-}
+      # Grafts installed from the app: git hosts allowed (unset: none), and whether users may install their own (AFE's docs/grafts.md).
+      AFE_GRAFT_GIT_ALLOW: ${AFE_GRAFT_GIT_ALLOW:-}
+      AFE_USER_GRAFTS: ${AFE_USER_GRAFTS:-}
+      AFE_ADMIN_USER: ${AFE_ADMIN_USER:?set the admin user in .env}
+      AFE_ADMIN_EMAIL: ${AFE_ADMIN_EMAIL:-}
+      AFE_ADMIN_PASSWORD: ${AFE_ADMIN_PASSWORD:?set the admin password in .env}
+      AFE_SMTP_URL: ${AFE_SMTP_URL:-}
+      AFE_MAIL_FROM: ${AFE_MAIL_FROM:-}
+      AFE_OIDC_ISSUER: ${AFE_OIDC_ISSUER:-}
+      AFE_OIDC_CLIENT_ID: ${AFE_OIDC_CLIENT_ID:-}
+      AFE_OIDC_CLIENT_SECRET: ${AFE_OIDC_CLIENT_SECRET:-}
+      AFE_WORKERS: docker
+      AFE_WORKER_IMAGE: ${AFE_IMAGE:-ghcr.io/plantaeart/afe:0.57.0}
+      AFE_WORKER_IDLE_MINUTES: ${AFE_WORKER_IDLE_MINUTES:-30}
+      AFE_WORKER_MEMORY: ${AFE_WORKER_MEMORY:-}
+      AFE_WORKER_HOST: 0.0.0.0
+      AFE_WORKER_PORT: '3900'
+      AFE_CONTROL_URL: ws://afe:3900
+      # Runners (a user's own computer dialing in): the proxy forwards /runner here; internal network only, never published.
+      AFE_RUNNER_HOST: 0.0.0.0
+      AFE_RUNNER_PORT: '3901'
+    volumes:
+      - ./:/graft:ro
+      - afe-data:/data
+      # Root-equivalent on the host: whoever controls this container controls Docker (AFE's docs/hosting.md). Podman: its own
+      # Docker-compatible socket, which `afe deploy podman` finds (AFE_CONTAINER_SOCKET).
+      - ${AFE_CONTAINER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+      # Server-path Grafts of afe.yaml: mounted here at the same path as on the host, so the workers can mount them too.
+      - ${AFE_GRAFTS_DIR:-/srv/afe-grafts}:${AFE_GRAFTS_DIR:-/srv/afe-grafts}:ro
+    # SELinux (Fedora, RHEL) keeps a container from using the runtime's socket; this one already controls it (see above).
+    security_opt: [label=disable]
+    # afe-net: Caddy. Each user's worker gets a network of its own (<instance>-w-<hash>) that this service joins as
+    # `afe`: their agents run shell commands, so they must reach neither the control plane's files nor each other.
+    networks: [afe-net]
+
+  caddy:
+    image: docker.io/library/caddy:2
+    restart: unless-stopped
+    depends_on: [afe]
+    ports:
+      - '${AFE_HTTP_PORT:-80}:80'
+      - '${AFE_HTTPS_PORT:-443}:443'
+    environment:
+      AFE_DOMAIN: ${AFE_DOMAIN:-localhost}
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      - caddy-data:/data
+    networks: [afe-net]
+
+  # Local trials only (`--profile local`, `afe deploy docker up --local`): catches every mail AFE sends (AFE_SMTP_URL=smtp://mailpit:1025).
+  # Its web UI is published on this machine alone.
+  mailpit:
+    image: docker.io/axllent/mailpit:v1
+    restart: unless-stopped
+    profiles: [local]
+    ports:
+      - '127.0.0.1:8025:8025'
+    networks: [afe-net]
+
+configs:
+  caddyfile:
+    content: |
+      {$$AFE_DOMAIN:localhost} {
+        # A user's own computer (afe runner) dials in here (WebSocket); the worker listener is never routed.
+        handle /runner {
+          reverse_proxy afe:3901
+        }
+        handle {
+          # flush_interval -1: /api/events (SSE) is never buffered; Caddy sets no response timeout.
+          reverse_proxy afe:3000 {
+            flush_interval -1
+          }
+        }
+      }
+
+volumes:
+  afe-data:
+  caddy-data:
+
+networks:
+  afe-net:
+    name: ${AFE_INSTANCE:-afe}-net

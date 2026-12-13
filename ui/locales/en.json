@@ -1,0 +1,62 @@
+{
+	"designStatus": {
+		"created": "Created",
+		"edited": "Edited",
+		"exported": "Exported"
+	},
+	"designCard": {
+		"open": "Open in Canva",
+		"refine": "Refine",
+		"changeText": "Change text",
+		"changeColours": "Change colours",
+		"resize": "Resize",
+		"message": {
+			"text": "Change the text of my Canva design \"{title}\" (id {id}).",
+			"colours": "Change the colours of my Canva design \"{title}\" (id {id}).",
+			"resize": "Resize my Canva design \"{title}\" (id {id})."
+		},
+		"thumbnail": "Preview of {title}",
+		"refused": "This design card was refused",
+		"showData": "Show the data",
+		"problem": {
+			"notObject": "The card is not an object",
+			"missing": "{field} is missing",
+			"type": "{field} has the wrong type",
+			"invalid": "{field} is not valid",
+			"not-https": "{field} must be an https address",
+			"host": "{field} must be an address on canva.com",
+			"unknown": "{field} is not a known field",
+			"status": "{field} is not a known status"
+		}
+	},
+	"designs": {
+		"search": "Search by title",
+		"status": "Status",
+		"allStatuses": "All statuses",
+		"list": "Designs",
+		"empty": "No designs yet. Ask the assistant for a Canva design and it will show up here.",
+		"noMatch": "No design matches.",
+		"open": "Open in Canva",
+		"refine": "Refine this",
+		"refineMessage": "Refine my Canva design \"{title}\" (id {id}).",
+		"delete": "Delete",
+		"deleteTitle": "Remove this design from the list?",
+		"deleteBody": "Only \"{title}\" is removed from this list. The design stays in your Canva account.",
+		"cancel": "Cancel",
+		"removed": "Removed from the list",
+		"unreadable": "{count, plural, one {# saved design could not be read} other {# saved designs could not be read}}",
+		"loadFailed": "The designs could not be loaded: {message}",
+		"thumbnail": "Preview of {title}",
+		"setup": {
+			"title": "Turn on the Canva server and sign in",
+			"intro": "Designs are made by Canva's own server. You sign in to your Canva account once; nothing is stored here.",
+			"step1": "Open the MCP & API keys module.",
+			"step2": "Find Canva under this Graft.",
+			"step3": "Press Sign in and log in to Canva.",
+			"step4": "Turn the server on for your chat.",
+			"step5": "Reload the chat.",
+			"help": "Ask the assistant for help",
+			"helpMessage": "Help me turn on the Canva server and sign in."
+		}
+	}
+}

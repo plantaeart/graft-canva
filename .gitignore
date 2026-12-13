@@ -1,0 +1,10 @@
+.env
+.direnv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.afe-builds/
+.afe/
+node_modules/
+test-results/
+playwright-report/

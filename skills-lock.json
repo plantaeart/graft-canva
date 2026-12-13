@@ -1,0 +1,69 @@
+{
+  "skills": {
+    "afe-commit": {
+      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
+      "computedHash": "058564ca225fce7e972d5a2728938c7a870f8e96e899a80a97d9f6c8859bbf10",
+      "installMode": "copy",
+      "skillPath": "skills/core/afe-commit/SKILL.md",
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
+    },
+    "afe-get-context": {
+      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
+      "computedHash": "5a8d4653de485a787ad0df35adc4838c31085a9e17cdf1c7c3ad7c430ea2c3d8",
+      "installMode": "copy",
+      "skillPath": "skills/core/afe-get-context/SKILL.md",
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
+    },
+    "afe-sanctuary-skill-maintain": {
+      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
+      "computedHash": "ff79d36c227872f2b55daa8395f2c9fc1fde9a58a3a0c436939c321d56fdebe9",
+      "installMode": "copy",
+      "skillPath": "skills/core/afe-sanctuary-skill-maintain/SKILL.md",
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
+    },
+    "afe-sanctuary-skill-update": {
+      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
+      "computedHash": "074ed806e12d9e2bb8aed8fdbc664de51b3ad1dbad85b65edb5ffd2ac2cb2544",
+      "installMode": "copy",
+      "skillPath": "skills/core/afe-sanctuary-skill-update/SKILL.md",
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
+    },
+    "afe-spec": {
+      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
+      "computedHash": "b93d6fdeda96c1ab55e2fa7ede20d387a54fa6680bbab012e9b324dfcaad185e",
+      "installMode": "copy",
+      "skillPath": "skills/core/afe-spec/SKILL.md",
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
+    },
+    "afe-testing": {
+      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
+      "computedHash": "9184876d4dc0f12d855d669bc86470791c90dd434c0774fcd65d04b376adc191",
+      "installMode": "copy",
+      "skillPath": "skills/core/afe-testing/SKILL.md",
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
+    },
+    "afe-verify": {
+      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
+      "computedHash": "689e017c8b2c1e6caac978186a3efd4989e27270781e9c2fe39609c050553be2",
+      "installMode": "copy",
+      "skillPath": "skills/core/afe-verify/SKILL.md",
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
+    },
+    "afe-version": {
+      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
+      "computedHash": "8ebe875721c27995ea72e39863fefa23f3795cd09bcec8549bb532295e96ccc1",
+      "installMode": "copy",
+      "skillPath": "skills/core/afe-version/SKILL.md",
+      "source": "plantaeart/afe-sanctuary-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
