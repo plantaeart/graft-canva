@@ -5,7 +5,7 @@ description: Use after canva-brief, or when the user asks to change a design alr
 
 # Canva design
 
-The method here; the tools are Canva's own (their names and answers come from Canva's server, nothing is copied). Canva's tools exist in the chat only after the user turned the server on and signed in: if `generate-design` is not available, say exactly "Turn on the Canva server and sign in: MCP module, Canva under this Graft, Sign in, turn it on, reload the chat." and stop.
+The method here; the tools are Canva's own (their names and answers come from Canva's server, nothing is copied). Canva's tools exist in the chat only after the user signed in and the chat loaded this Graft (the server comes with it): if `generate-design` is not listed, call one Canva tool before saying so; if none answers, say exactly "Sign in to Canva: MCP module, Canva under this Graft, Sign in, then reload the chat." and stop.
 
 **Never create, edit, export, comment or delete a design before the user confirmed the brief (`canva-brief`) or, later, the change you describe in one sentence.**
 
@@ -27,7 +27,7 @@ Ask what to change. Say the change in one sentence and get a yes (question tool)
 
 ## Errors
 
-- Authorisation (not signed in, expired): say "Canva did not accept the request: you are not signed in, or the sign-in expired. Sign in again: open the MCP module, find Canva under this Graft, press Sign in, turn it on, then reload the chat. I will not retry until then." and stop; no retry loop.
+- Authorisation (not signed in, expired): say "Canva did not accept the request: you are not signed in, or the sign-in expired. Sign in again: open the MCP module, find Canva under this Graft, press Sign in, then reload the chat. I will not retry until then." and stop; no retry loop.
 - Plan limit (some tools need Canva Pro: autofill, brand templates, resize): say "Some Canva tools need Canva Pro (autofill, brand templates, resize) and your plan does not include this one. I will not work around it."
 - Anything else: report the tool's own text.
 

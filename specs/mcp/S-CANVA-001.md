@@ -25,7 +25,8 @@ Designs are made by Canva's own MCP server, which the user signs in to. The Graf
 - R1 `.mcp.json` shall declare one server `canva`, type `http`, URL `https://mcp.canva.com/mcp`, no `env`, no `headers` and no key; the `mcp:` block of `afe.yaml` shall give it a label and a description and no key slot (AFE's Sign in button does the login).
 - R2 `afe check` shall pass on the Graft, and a test shall fail if `.mcp.json` holds a second server, a header, an env or a secret-shaped value.
 - R3 While the server is off or not signed in, the Designs module shall show "Turn on the Canva server and sign in" with the steps (MCP module, Canva under this Graft, Sign in, turn on, reload the chat) and a button that sends no tool call; once designs tools are present in the chat the notice is hidden.
-- R4 The skills shall not call a Canva tool before the user turned the server on; when a tool call fails with an authorisation error the skill shall say to Sign in again and not retry in a loop.
+- R4 The skills shall not call a Canva tool before the server is in the chat (signed in, Graft loaded), and shall try one Canva tool before saying it is missing; when a tool call fails with an authorisation error the skill shall say to Sign in again and not retry in a loop.
+- R6 `afe.yaml` shall list `requires: [canva]`, so the Graft cannot be loaded in a chat until the Canva server is ready.
 - R5 Plan limits shall be told to the user when a tool fails for them (some tools need Canva Pro: autofill, brand templates, resize), never worked around.
 
 ## Invariants
@@ -34,9 +35,9 @@ Designs are made by Canva's own MCP server, which the user signs in to. The Graf
 
 ## Acceptance
 
-- A1 (R1, R2, I1) Given the repo files, Then `.mcp.json` is exactly the declaration of R1, a planted header/env/second server fails the test, and a scan finds no secret. [T-CANVA-UNIT-001]
+- A1 (R1, R2, R6, I1) Given the repo files, Then `afe.yaml` requires `canva`, `.mcp.json` is exactly the declaration of R1, a planted header/env/second server fails the test, and a scan finds no secret. [T-CANVA-UNIT-001]
 - A2 (R3, R4, R5) Given tool lists with and without Canva tools, and errors of kind authorisation and plan, Then the notice, the sign-in message and the plan message appear as stated. [T-CANVA-UNIT-002]
-- A3 (R1, R3) On AFE, the Graft's server shows read-only in the MCP module under the Graft, off, with Sign in, and no process or login starts by itself. [T-CANVA-E2E-001]
+- A3 (R1, R3) On AFE, the Graft's server shows read-only in the MCP module under the Graft with Sign in, and no process or login starts by itself. [T-CANVA-E2E-001]
 
 ## Decisions
 

@@ -44,6 +44,8 @@ test('T-CANVA-UNIT-001 .mcp.json is exactly the one http declaration, a planted 
 	const yaml = read('afe.yaml');
 	assert.match(yaml, /^mcp:\n {2}canva:\n/m);
 	assert.doesNotMatch(yaml, /^\s*keys:/m);
+	// The Graft needs the server (AFE disables the Graft until it is ready): the name matches the one declared.
+	assert.match(yaml, /^requires: \[canva\]$/m);
 
 	// Built at run time, so this file does not look like a leak to the scan below.
 	const planted = (...parts: string[]) => parts.join('');

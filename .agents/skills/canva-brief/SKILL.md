@@ -9,9 +9,9 @@ Turn a vague idea into a confirmed brief. This skill calls **no Canva tool**: th
 
 ## 1. Is Canva ready?
 
-Canva's tools exist in the chat only after the user turned the server on and signed in. If no tool named `generate-design` is available, say exactly:
+Canva's tools exist in the chat only after the user signed in to Canva and the chat loaded this Graft (the server comes with it). Do not conclude from the tool list alone: if no tool named `generate-design` is listed, call one Canva tool first. Only if none answers, say exactly:
 
-> Turn on the Canva server and sign in: MCP module, Canva under this Graft, Sign in, turn it on, reload the chat.
+> Sign in to Canva: MCP module, Canva under this Graft, Sign in, then reload the chat.
 
 and stop; do not try anything else. Never ask the user for a password or a token.
 

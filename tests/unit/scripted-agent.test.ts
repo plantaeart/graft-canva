@@ -125,7 +125,7 @@ test('T-CANVA-UNIT-004 a scripted agent run over a fake Canva server calls no to
 	// Server off or not signed in (no Canva tools in the chat): the setup steps, and no tool is called.
 	const off = await session({}, '', ['todo']);
 	assert.deepEqual(off.calls, []);
-	assert.match(off.answer, /Turn on the Canva server and sign in/);
+	assert.match(off.answer, /Sign in to Canva/);
 
 	// The scripted rounds follow the skill: questions of at most 4 with 2 to 5 options (checked while running), and the skills name every tool used.
 	const brief = skill('canva-brief');

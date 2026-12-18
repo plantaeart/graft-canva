@@ -16,8 +16,8 @@ A repository that adds capabilities and, optionally, UI to AFE: skills, tools, a
 You need a running AFE (version in `afe.yaml`) and a Canva account.
 
 1. Add the Graft: `afe add <this repository's git URL>` (or from a folder: `afe add .`). In the app: Grafts page, Browse or Add.
-2. Open the **MCP** module, find **Canva** under this Graft, press **Sign in**, then turn it on.
-3. Reload the chat, then ask for a design. The skills never call a Canva tool before the server is on.
+2. Open the **MCP** module, find **Canva** under this Graft and press **Sign in**. The Graft cannot be loaded in a chat until you are signed in.
+3. Load the Graft in a chat (the Canva server comes with it), reload the chat if it was already open, then ask for a design. The skills never call a Canva tool before the server is there.
 
 Some Canva tools need Canva Pro (autofill, brand templates, resize); the assistant tells you when a tool fails for your plan and does not work around it.
 
