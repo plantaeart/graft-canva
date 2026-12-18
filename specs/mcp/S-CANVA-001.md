@@ -3,7 +3,7 @@ code: S-CANVA-001
 title: The Graft brings Canva's remote MCP server, set up by signing in
 type: CANVA
 status: implemented
-summary: .mcp.json declares Canva's official remote server; AFE lists it off until the user signs in; the Graft shows the setup state and holds no secret.
+summary: .mcp.json declares Canva's official remote server; AFE lists it off until sign-in; the Graft holds no secret.
 risk: high
 refs:
   - afe.yaml
