@@ -11,13 +11,15 @@ description: Turn an idea into a Canva design with Canva's own server (you sign 
 # cards: # prompt buttons on the home screen
 #   - title: Do the main thing
 #     prompt: Explain what you can do in this project.
-# Canva's own MCP server, declared in .mcp.json: AFE lists it off; the user turns it on and signs in (no key slot, nothing stored here).
+# Canva's own MCP server, declared in .mcp.json: the user signs in once; then loading this Graft in a chat adds it (no key slot, nothing stored here).
+# requires: this Graft cannot be loaded in a chat until the Canva server is ready (signed in).
+requires: [canva]
 mcp:
   canva:
     label: Canva
     description:
-      en: Canva's own server. Sign in to your Canva account, then turn it on in a chat.
-      fr: Le serveur de Canva. Connectez-vous à votre compte Canva, puis activez-le dans un chat.
+      en: Canva's own server. Sign in to your Canva account; it then comes with this Graft in a chat.
+      fr: Le serveur de Canva. Connectez-vous à votre compte Canva ; il arrive ensuite avec ce Graft dans un chat.
 # Optional: other Grafts (often capability-only repos, no afe.yaml) this Graft makes available to its users; a chat loads them on demand. People can also add their own on the Grafts page; only the default Graft's `include:` is used.
 include: []
 #   - id: my-graft

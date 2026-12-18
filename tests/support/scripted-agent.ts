@@ -22,7 +22,7 @@ export type Event =
 	| { type: 'card'; card: DesignCard }
 	| { type: 'say'; text: string };
 
-export const SETUP_SAY = 'Turn on the Canva server and sign in: MCP module, Canva under this Graft, Sign in, turn it on, reload the chat.';
+export const SETUP_SAY = 'Sign in to Canva: MCP module, Canva under this Graft, Sign in, then reload the chat.';
 const ROUND: Question[] = [
 	{ question: 'What is the design for?', options: ['A social post', 'A poster', 'A presentation'] },
 	{ question: 'Which mood?', options: ['Fresh and bold', 'Calm and minimal'] },

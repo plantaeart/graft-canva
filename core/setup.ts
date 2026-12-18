@@ -18,7 +18,7 @@ export const classifyToolError = (message: string): ToolErrorKind =>
 
 const ADVICE = {
 	[ToolErrorKind.Auth]:
-		'Canva did not accept the request: you are not signed in, or the sign-in expired. Sign in again: open the MCP module, find Canva under this Graft, press Sign in, turn it on, then reload the chat. I will not retry until then.',
+		'Canva did not accept the request: you are not signed in, or the sign-in expired. Sign in again: open the MCP module, find Canva under this Graft, press Sign in, then reload the chat. I will not retry until then.',
 	[ToolErrorKind.Plan]:
 		'Some Canva tools need Canva Pro (autofill, brand templates, resize) and your plan does not include this one. I will not work around it.'
 } as const;
