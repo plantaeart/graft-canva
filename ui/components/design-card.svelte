@@ -10,7 +10,7 @@
 
 	function refine(kind: 'text' | 'colours' | 'resize', card: { title: string; id: string }) {
 		pressed = true;
-		afe.send(afe.t(`designCard.message.${kind}`, { title: card.title, id: card.id }));
+		afe.send(afe.t(`designCard.message.${kind}`, { title: card.title }), { note: afe.t('designCard.note', { id: card.id }) });
 	}
 </script>
 
@@ -28,7 +28,8 @@
 					{#if card.status}<BaseBadge tone="accent">{afe.t(`designStatus.${card.status}`)}</BaseBadge>{/if}
 				</p>
 				<a class="open" href={card.url} target="_blank" rel="noopener noreferrer">{afe.t('designCard.open')}</a>
-				<div class="refine" role="group" aria-label={afe.t('designCard.refine')}>
+				<span class="quick" id="quick-{card.id}">{afe.t('designCard.refine')}</span>
+				<div class="refine" role="group" aria-labelledby="quick-{card.id}">
 					<BaseButton size="sm" disabled={pressed} onclick={() => refine('text', card)}>{afe.t('designCard.changeText')}</BaseButton>
 					<BaseButton size="sm" disabled={pressed} onclick={() => refine('colours', card)}>{afe.t('designCard.changeColours')}</BaseButton>
 					<BaseButton size="sm" disabled={pressed} onclick={() => refine('resize', card)}>{afe.t('designCard.resize')}</BaseButton>
@@ -86,6 +87,10 @@
 	.open {
 		color: var(--afe-accent);
 		width: fit-content;
+	}
+	.quick {
+		font-size: 0.85em;
+		color: var(--afe-muted);
 	}
 	.refine {
 		display: flex;

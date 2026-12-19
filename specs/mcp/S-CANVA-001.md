@@ -37,7 +37,7 @@ Designs are made by Canva's own MCP server, which the user signs in to. The Graf
 
 - A1 (R1, R2, R6, I1) Given the repo files, Then `afe.yaml` requires `canva`, `.mcp.json` is exactly the declaration of R1, a planted header/env/second server fails the test, and a scan finds no secret. [T-CANVA-UNIT-001]
 - A2 (R3, R4, R5) Given tool lists with and without Canva tools, and errors of kind authorisation and plan, Then the notice, the sign-in message and the plan message appear as stated. [T-CANVA-UNIT-002]
-- A3 (R1, R3) On AFE, the Graft's server shows read-only in the MCP module under the Graft with Sign in, and no process or login starts by itself. [T-CANVA-E2E-001]
+- A3 (R1, R3, R6) On AFE, the Graft's server shows read-only in the MCP module under the Graft with Sign in, no process or login starts by itself, and a chat that loads the Graft before sign-in is refused with the reason. [T-CANVA-E2E-001]
 
 ## Decisions
 
