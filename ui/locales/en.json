@@ -6,14 +6,14 @@
 	},
 	"designCard": {
 		"open": "Open in Canva",
-		"refine": "Refine",
+		"refine": "Quick changes",
 		"changeText": "Change text",
 		"changeColours": "Change colours",
 		"resize": "Resize",
 		"message": {
-			"text": "Change the text of my Canva design \"{title}\" (id {id}).",
-			"colours": "Change the colours of my Canva design \"{title}\" (id {id}).",
-			"resize": "Resize my Canva design \"{title}\" (id {id})."
+			"text": "Change the text of my Canva design \"{title}\".",
+			"colours": "Change the colours of my Canva design \"{title}\".",
+			"resize": "Resize my Canva design \"{title}\"."
 		},
 		"thumbnail": "Preview of {title}",
 		"refused": "This design card was refused",
@@ -27,7 +27,8 @@
 			"host": "{field} must be an address on canva.com",
 			"unknown": "{field} is not a known field",
 			"status": "{field} is not a known status"
-		}
+		},
+		"note": "Canva design id: {id}"
 	},
 	"designs": {
 		"search": "Search by title",
@@ -38,7 +39,7 @@
 		"noMatch": "No design matches.",
 		"open": "Open in Canva",
 		"refine": "Refine this",
-		"refineMessage": "Refine my Canva design \"{title}\" (id {id}).",
+		"refineMessage": "Refine my Canva design \"{title}\".",
 		"delete": "Delete",
 		"deleteTitle": "Remove this design from the list?",
 		"deleteBody": "Only \"{title}\" is removed from this list. The design stays in your Canva account.",

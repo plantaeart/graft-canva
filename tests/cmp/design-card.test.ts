@@ -15,7 +15,7 @@ const card = {
 };
 
 test('T-CANVA-CMP-001 a design card shows its fields, opens Canva in a new tab with noopener, sends a Refine text once and locks, and refuses an address off the Canva list', async () => {
-	const { afe, sent } = fakeAfe();
+	const { afe, sent, notes } = fakeAfe();
 	render(DesignCard, { props: { props: card, afe } });
 
 	expect(screen.getByRole('heading', { name: 'Launch post' })).toBeTruthy();
@@ -28,10 +28,13 @@ test('T-CANVA-CMP-001 a design card shows its fields, opens Canva in a new tab w
 	expect(open.getAttribute('target')).toBe('_blank');
 	expect(open.getAttribute('rel')).toContain('noopener');
 
+	expect(screen.getByRole('group', { name: 'Quick changes' })).toBeTruthy();
+	expect(screen.getByText('Quick changes')).toBeTruthy();
 	const buttons = ['Change text', 'Change colours', 'Resize'].map((name) => screen.getByRole('button', { name }) as HTMLButtonElement);
 	expect(buttons.every((button) => !button.disabled)).toBe(true);
 	await fireEvent.click(buttons[0]);
-	expect(sent).toEqual(['Change the text of my Canva design "Launch post" (id DAFexample1).']);
+	expect(sent).toEqual(['Change the text of my Canva design "Launch post".']);
+	expect(notes).toEqual(['Canva design id: DAFexample1']);
 	// The conversation moved on: every Refine button is locked and a second click sends nothing.
 	expect(buttons.every((button) => button.disabled)).toBe(true);
 	buttons[1].click(); // a native click: a disabled button swallows it (a synthetic event would not)

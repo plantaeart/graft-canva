@@ -13,10 +13,14 @@ export type Row = { key: string; value: unknown; updatedAt: string };
 
 export function fakeAfe(initial: Row[] = []) {
 	const sent: string[] = [];
+	const notes: (string | undefined)[] = [];
 	const toasts: string[] = [];
 	const rows = new Map(initial.map((row) => [row.key, row]));
 	const afe = {
-		send: (message: string) => void sent.push(message),
+		send: (message: string, options?: { note?: string }) => {
+			sent.push(message);
+			notes.push(options?.note);
+		},
 		t: (key: string, values: Record<string, unknown> = {}) =>
 			text(key)
 				.replace(/\{count, plural, one \{([^}]*)\} other \{([^}]*)\}\}/, (_, one: string, other: string) => (values.count === 1 ? one : other))
@@ -30,5 +34,5 @@ export function fakeAfe(initial: Row[] = []) {
 			delete: async (_: string, key: string) => void rows.delete(key)
 		}
 	} as unknown as AfeContext; // only what the components under test use
-	return { afe, sent, toasts, rows };
+	return { afe, sent, notes, toasts, rows };
 }

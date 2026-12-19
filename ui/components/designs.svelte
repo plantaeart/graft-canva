@@ -123,7 +123,7 @@
 								</p>
 								<div class="actions">
 									<a class="open" href={d.url} target="_blank" rel="noopener noreferrer">{afe.t('designs.open')}</a>
-									<BaseButton size="sm" onclick={() => afe.send(afe.t('designs.refineMessage', { title: d.title, id: d.id }))}>
+									<BaseButton size="sm" onclick={() => afe.send(afe.t('designs.refineMessage', { title: d.title }), { note: afe.t('designCard.note', { id: d.id }) })}>
 										{afe.t('designs.refine')}
 									</BaseButton>
 									<BaseButton

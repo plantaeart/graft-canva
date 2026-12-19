@@ -3,7 +3,7 @@ import { AUTH, CANVA_MCP_ID, login, openModule, send } from './helpers.ts';
 
 type McpRow = { id: string; name: string; signedIn: boolean; graft?: { name: string; approval: string } };
 
-test('T-CANVA-E2E-001 the Graft’s Canva server is listed read-only under the Graft with Sign in, and nothing starts or signs in by itself', async ({ page, request }) => {
+test('T-CANVA-E2E-001 the Graft’s Canva server is listed read-only under the Graft with Sign in, a chat cannot load the Graft before sign-in, and nothing signs in by itself', async ({ page, request }) => {
 	await login(page);
 
 	// Listed under its Graft with the label of afe.yaml, not signed in; it cannot be edited or removed (it changes in the Graft only).
@@ -24,11 +24,11 @@ test('T-CANVA-E2E-001 the Graft’s Canva server is listed read-only under the G
 	await expect(region.getByText('Canva', { exact: true }).first()).toBeVisible();
 	await expect(region.getByRole('button', { name: 'Sign in' })).toBeVisible();
 
-	// A chat that loads the Graft but did not turn the server on gets AFE's own server only: no Canva process, no login.
+	// The Graft requires the Canva server: before sign-in a chat cannot load it, says why, and nothing signs in by itself.
 	const created = await request.post('/api/sessions', { headers: AUTH, data: { grafts: ['graft-canva'] } });
 	const { sessionId } = (await created.json()) as { sessionId: string };
 	await page.goto(`/?s=${sessionId}`);
 	await send(page, 'mcplist');
-	await expect(page.getByText('mcp: afe', { exact: true })).toBeVisible();
+	await expect(page.getByRole('alert').filter({ hasText: /needs its canva server to be ready/ })).toBeVisible();
 	expect((await rows()).find((m) => m.id === CANVA_MCP_ID)?.signedIn).toBe(false);
 });

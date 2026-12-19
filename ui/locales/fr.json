@@ -6,14 +6,14 @@
 	},
 	"designCard": {
 		"open": "Ouvrir dans Canva",
-		"refine": "Affiner",
+		"refine": "Changements rapides",
 		"changeText": "Changer le texte",
 		"changeColours": "Changer les couleurs",
 		"resize": "Redimensionner",
 		"message": {
-			"text": "Change le texte de mon design Canva « {title} » (id {id}).",
-			"colours": "Change les couleurs de mon design Canva « {title} » (id {id}).",
-			"resize": "Redimensionne mon design Canva « {title} » (id {id})."
+			"text": "Change le texte de mon design Canva « {title} ».",
+			"colours": "Change les couleurs de mon design Canva « {title} ».",
+			"resize": "Redimensionne mon design Canva « {title} »."
 		},
 		"thumbnail": "Aperçu de {title}",
 		"refused": "Cette carte de design a été refusée",
@@ -27,7 +27,8 @@
 			"host": "{field} doit être une adresse de canva.com",
 			"unknown": "{field} n'est pas un champ connu",
 			"status": "{field} n'est pas un statut connu"
-		}
+		},
+		"note": "Id du design Canva : {id}"
 	},
 	"designs": {
 		"search": "Rechercher par titre",
@@ -38,7 +39,7 @@
 		"noMatch": "Aucun design ne correspond.",
 		"open": "Ouvrir dans Canva",
 		"refine": "Affiner",
-		"refineMessage": "Affine mon design Canva « {title} » (id {id}).",
+		"refineMessage": "Affine mon design Canva « {title} ».",
 		"delete": "Supprimer",
 		"deleteTitle": "Retirer ce design de la liste ?",
 		"deleteBody": "Seul « {title} » est retiré de cette liste. Le design reste dans votre compte Canva.",

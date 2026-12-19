@@ -18,7 +18,7 @@ const three = [
 const titles = () => within(screen.getByRole('list', { name: 'Designs' })).getAllByRole('heading').map((h) => h.textContent);
 
 test('T-CANVA-CMP-002 the Designs list shows records newest first, searches and filters by status, deletes only the record after a confirmation, and shows the empty state with the setup notice when there are none', async () => {
-	const { afe, rows, sent } = fakeAfe(three);
+	const { afe, rows, sent, notes } = fakeAfe(three);
 	render(Designs, { props: { props: {}, afe } });
 	await waitFor(() => expect(titles()).toEqual(['New poster', 'Mid post', 'Old flyer']));
 	// Records are there: no setup notice.
@@ -38,7 +38,8 @@ test('T-CANVA-CMP-002 the Designs list shows records newest first, searches and 
 	expect(first.getAttribute('href')).toBe('https://www.canva.com/d/DAFnew');
 	expect(first.getAttribute('rel')).toContain('noopener');
 	await fireEvent.click(within(screen.getByRole('list', { name: 'Designs' })).getAllByRole('button', { name: 'Refine this' })[0]);
-	expect(sent).toEqual(['Refine my Canva design "New poster" (id DAFnew).']);
+	expect(sent).toEqual(['Refine my Canva design "New poster".']);
+	expect(notes).toEqual(['Canva design id: DAFnew']);
 
 	// Delete asks first; Cancel keeps the row; Delete removes the record only (no message sent, nothing else touched).
 	const card = within(screen.getByRole('list', { name: 'Designs' }));
