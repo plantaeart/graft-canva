@@ -1,8 +1,8 @@
 {
   "skills": {
     "afe-commit": {
-      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
-      "computedHash": "058564ca225fce7e972d5a2728938c7a870f8e96e899a80a97d9f6c8859bbf10",
+      "commit": "4be3cef9bd9c4b53a94cac6066f43cd45c68b0fa",
+      "computedHash": "d248633ffbe3c95d70fb0bae0a260ee1f0fcb649e0f1c26945743b1d48f7c669",
       "installMode": "copy",
       "skillPath": "skills/core/afe-commit/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
@@ -33,32 +33,32 @@
       "sourceType": "github"
     },
     "afe-spec": {
-      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
-      "computedHash": "b93d6fdeda96c1ab55e2fa7ede20d387a54fa6680bbab012e9b324dfcaad185e",
+      "commit": "4be3cef9bd9c4b53a94cac6066f43cd45c68b0fa",
+      "computedHash": "c23c6204f4a6d14571355858981be6d24ec0b8ad7679b587d0328c1dfc9c9a40",
       "installMode": "copy",
       "skillPath": "skills/core/afe-spec/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
       "sourceType": "github"
     },
     "afe-testing": {
-      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
-      "computedHash": "9184876d4dc0f12d855d669bc86470791c90dd434c0774fcd65d04b376adc191",
+      "commit": "4be3cef9bd9c4b53a94cac6066f43cd45c68b0fa",
+      "computedHash": "70f3755a14ae67aa5c184047e8096934ac6c62d3e35b4ff322a8a83aee93179d",
       "installMode": "copy",
       "skillPath": "skills/core/afe-testing/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
       "sourceType": "github"
     },
     "afe-verify": {
-      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
-      "computedHash": "689e017c8b2c1e6caac978186a3efd4989e27270781e9c2fe39609c050553be2",
+      "commit": "4be3cef9bd9c4b53a94cac6066f43cd45c68b0fa",
+      "computedHash": "f5b6fd73e9b11592c721c4a2ec8d16e45d1e4d934ecec380ceb5eb741f716801",
       "installMode": "copy",
       "skillPath": "skills/core/afe-verify/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
       "sourceType": "github"
     },
     "afe-version": {
-      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
-      "computedHash": "8ebe875721c27995ea72e39863fefa23f3795cd09bcec8549bb532295e96ccc1",
+      "commit": "4be3cef9bd9c4b53a94cac6066f43cd45c68b0fa",
+      "computedHash": "d25a02fbae62b8678ada45fafc86b6ada5d8bf3e447af6fde0f88c6d5f7b6b82",
       "installMode": "copy",
       "skillPath": "skills/core/afe-version/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
