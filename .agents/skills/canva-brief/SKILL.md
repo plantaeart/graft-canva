@@ -9,7 +9,7 @@ Turn a vague idea into a confirmed brief. This skill calls **no Canva tool**: th
 
 ## 1. Is Canva ready?
 
-Canva's tools exist in the chat only after the user signed in to Canva and the chat loaded this Graft (the server comes with it). Do not conclude from the tool list alone: if no tool named `generate-design` is listed, call one Canva tool first. Only if none answers, say exactly:
+Canva's tools exist in the chat only after the user signed in to Canva and the chat loaded this Graft (the server comes with it). Do not conclude from the tool list alone: if no tool named `edit_design` is listed, call one Canva tool first. Only if none answers, say exactly:
 
 > Sign in to Canva: MCP module, Canva under this Graft, Sign in, then reload the chat.
 
@@ -20,8 +20,8 @@ and stop; do not try anything else. Never ask the user for a password or a token
 Use the question tool, **one call per round**, at most **4 questions** per round, **2 to 5 options** each, the **recommended option first**. Skip what the user already said. Typical rounds:
 
 1. What is it for, which format (Instagram post, poster, A4 flyer, presentation, logo…), any size.
-2. The mood, the colours, the fonts (offer "you choose" as an option).
-3. The text that goes on it and the images (offer "you write it" as an option).
+2. The mood, the colours, the fonts (offer "you choose" as an option). Do not ask how it is made: `canva-design` composes it, and Canva generates it only when the user asked for that; then write it in `notes`.
+3. The text that goes on it and the pictures (offer "you write it" and "you draw it" as options; a link to an element of Canva's library is welcome).
 
 Free details go in `notes`. Never invent facts, names, prices or dates: ask.
 

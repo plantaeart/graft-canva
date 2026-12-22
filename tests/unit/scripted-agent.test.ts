@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { adviceFor, ToolErrorKind } from '../../core/setup.ts';
 import type { DesignRecord } from '../../core/design.ts';
+import { CANVA_TOOLS } from '../support/canva-tools.ts';
+import { BLANK } from '../support/canva-steps.ts';
 import { McpClient } from '../support/mcp-client.ts';
 import { runSession, SETUP_SAY, type Change, type User } from '../support/scripted-agent.ts';
 
@@ -22,7 +24,7 @@ async function session(user: Partial<User>, fail = '', tools?: string[]): Promis
 	let minute = 0;
 	try {
 		const run = await runSession({
-			user: { confirmsBrief: true, picks: 1, changes: [], ...user },
+			user: { confirmsBrief: true, asksToGenerate: false, saves: true, changes: [], ...user },
 			client,
 			toolNames: tools ?? (await client.toolNames()),
 			dir,
@@ -30,110 +32,109 @@ async function session(user: Partial<User>, fail = '', tools?: string[]): Promis
 			store
 		});
 		const calls = existsSync(log)
-			? readFileSync(log, 'utf8').trim().split('\n').filter(Boolean).map((line) => (JSON.parse(line) as { tool: string }).tool)
+			? readFileSync(log, 'utf8')
+					.trim()
+					.split('\n')
+					.filter(Boolean)
+					.map((line) => JSON.parse(line) as { tool: string; args: { finalize?: string } })
+					.map(({ tool, args }) => (args.finalize && args.finalize !== 'keep_open' ? `${tool}:${args.finalize}` : tool))
 			: [];
 		return { ...run, calls, store, dir };
 	} finally {
 		client.close();
 	}
 }
-const edit = (confirmed: boolean, element = 'ELEMENT_1'): Change => ({
+const edit = (o: { confirmed?: boolean; saves?: boolean; element?: string } = {}): Change => ({
 	kind: 'edit',
-	summary: 'Change the headline',
-	operations: [{ type: 'replace_text', element_id: element, text: 'Spring is here' }],
-	confirmed
+	headline: 'Spring is here',
+	confirmed: true,
+	saves: true,
+	...o
 });
-const firstTool = (run: Run) => run.events.findIndex((event) => event.type === 'tool');
+const BLANK_PAGE = ['import_design_from_url', 'read_design', 'edit_design', 'edit_design:commit', 'merge_designs'];
+const DRAFT = ['create_upload_url', 'read_design', 'edit_design', 'edit_design'];
+const COMPOSED = [...BLANK_PAGE, ...DRAFT, 'edit_design:commit'];
 const trail = (run: Run) =>
 	run.events.flatMap((event) => (event.type === 'confirm' ? [`confirm:${event.what}`] : event.type === 'tool' ? [event.name] : []));
-const confirmed = (run: Run) => run.events.findIndex((event) => event.type === 'confirm' && event.ok);
 
-test('T-CANVA-UNIT-004 a scripted agent run over a fake Canva server calls no tool before confirmation, never picks a candidate, cancels a failed batch and reports the error', async () => {
-	// Happy path: brief confirmed, candidate 2 picked by the user, one change confirmed, one export.
-	const happy = await session({ picks: 1, changes: [edit(true), { kind: 'export', format: 'pdf', confirmed: true }] });
-	assert.deepEqual(happy.calls, [
-		'generate-design',
-		'create-design-from-candidate',
-		'start-editing-transaction',
-		'perform-editing-operations',
-		'commit-editing-transaction',
-		'export-design'
-	]);
-	assert.ok(confirmed(happy) >= 0 && firstTool(happy) > confirmed(happy), 'no tool before the confirmation');
-	assert.equal(readFileSync(join(happy.dir, 'brief.md'), 'utf8').startsWith('# Design brief'), true);
-	// The candidate created is the one the user picked (the second), and every change or export was confirmed right before its first tool call.
-	const created = happy.events.find((event) => event.type === 'tool' && event.name === 'create-design-from-candidate');
-	assert.deepEqual(created && 'args' in created ? created.args : null, { job_id: 'job_1', candidate_id: 'dg-2' });
+test('T-CANVA-UNIT-004 a scripted agent run over a fake Canva server composes without generating, calls no tool before confirmation, saves only an approved draft, cancels a failed one and reports the error', async () => {
+	const happy = await session({ changes: [edit(), { kind: 'export', format: 'pdf', confirmed: true }] });
+	assert.deepEqual(happy.calls, [...COMPOSED, 'read_design', 'edit_design', 'edit_design:commit', 'export_design']);
+	// The brief comes before the first tool, and each save right before its commit.
 	assert.deepEqual(trail(happy), [
 		'confirm:brief',
-		'generate-design',
-		'create-design-from-candidate',
+		...BLANK_PAGE.map((name) => name.split(':')[0]),
+		...DRAFT,
+		'confirm:save',
+		'edit_design',
 		'confirm:edit',
-		'start-editing-transaction',
-		'perform-editing-operations',
-		'commit-editing-transaction',
+		'read_design',
+		'edit_design',
+		'confirm:save',
+		'edit_design',
 		'confirm:export',
-		'export-design'
+		'export_design'
 	]);
-	// A card after each created or changed design, recorded with a growing updatedAt; thumbnails off the Canva list are dropped.
+	assert.equal(readFileSync(join(happy.dir, 'brief.md'), 'utf8').startsWith('# Design brief'), true);
+	// A card after each created or changed design, recorded with a growing updatedAt.
 	assert.deepEqual(happy.cards.map((card) => card.status), ['created', 'edited', 'exported']);
-	assert.equal(happy.cards.every((card) => card.thumbnailUrl === undefined), true);
-	const record = happy.store.get('daffake001');
-	assert.equal(record?.status, 'exported');
-	assert.ok(record && record.updatedAt > record.createdAt);
+	const [record] = happy.store.values();
+	assert.equal(record.status, 'exported');
+	assert.ok(record.updatedAt > record.createdAt);
+
+	// Canva generates only when the user asked for it.
+	const generated = await session({ asksToGenerate: true });
+	assert.deepEqual(generated.calls, ['create_design', 'get_create_design_async_job']);
+	assert.equal(generated.cards.length, 1);
 
 	// A brief the user did not confirm: the server saw nothing.
 	const declined = await session({ confirmsBrief: false });
 	assert.deepEqual(declined.calls, []);
-	assert.equal(firstTool(declined), -1);
 	assert.match(declined.answer, /not confirmed/);
 
-	// Candidates are presented, never auto-selected: no pick, no creation.
-	const undecided = await session({ picks: null });
-	assert.deepEqual(undecided.calls, ['generate-design']);
-	assert.equal(undecided.cards.length, 0);
+	// A draft the user did not approve is cancelled, never saved: no card.
+	const refused = await session({ saves: false });
+	assert.deepEqual(refused.calls, [...BLANK_PAGE, ...DRAFT, 'edit_design:cancel']);
+	assert.equal(refused.cards.length, 0);
+	assert.deepEqual((await session({ changes: [edit({ saves: false })] })).calls, [...COMPOSED, 'read_design', 'edit_design', 'edit_design:cancel']);
+	// A change the user did not confirm is not started.
+	assert.deepEqual((await session({ changes: [edit({ confirmed: false })] })).calls, COMPOSED);
 
-	// A change the user did not confirm is not made.
-	const unconfirmed = await session({ changes: [edit(false)] });
-	assert.deepEqual(unconfirmed.calls, ['generate-design', 'create-design-from-candidate']);
-
-	// A failed batch (an unknown element): the transaction is cancelled, never committed, no card for the change, the error is reported.
-	const failed = await session({ changes: [edit(true, 'ELEMENT_9')] });
-	assert.deepEqual(failed.calls, [
-		'generate-design',
-		'create-design-from-candidate',
-		'start-editing-transaction',
-		'perform-editing-operations',
-		'cancel-editing-transaction'
-	]);
+	// A failed operation (an unknown element): the draft is cancelled, no card for the change, the error is reported.
+	const failed = await session({ changes: [edit({ element: 'NOWHERE' })] });
+	assert.deepEqual(failed.calls, [...COMPOSED, 'read_design', 'edit_design', 'edit_design:cancel']);
 	assert.deepEqual(failed.cards.map((card) => card.status), ['created']);
-	assert.match(failed.answer, /could not change.*ELEMENT_9 not found.*cancelled/s);
-	assert.equal(failed.store.get('daffake001')?.status, 'created');
-
-	// A tool that answers an error also ends cancelled.
-	const broken = await session({ changes: [edit(true)] }, 'perform-editing-operations=error');
-	assert.equal(broken.calls.at(-1), 'cancel-editing-transaction');
+	assert.match(failed.answer, /could not change.*NOWHERE not found.*cancelled/s);
+	const broken = await session({}, 'merge_designs=error');
 	assert.match(broken.answer, /Internal error/);
+	assert.equal(broken.cards.length, 0);
 
 	// An authorisation error: the sign-in message, one call, no retry loop; a plan error: the plan message.
-	const unauthorised = await session({}, 'generate-design=auth');
-	assert.deepEqual(unauthorised.calls, ['generate-design']);
+	const unauthorised = await session({}, 'import_design_from_url=auth');
+	assert.deepEqual(unauthorised.calls, ['import_design_from_url']);
 	assert.equal(unauthorised.answer, adviceFor(ToolErrorKind.Auth));
-	const plan = await session({ changes: [edit(true)] }, 'start-editing-transaction=plan');
+	const plan = await session({ changes: [{ kind: 'export', format: 'pdf', confirmed: true }] }, 'export_design=plan');
 	assert.equal(plan.answer, adviceFor(ToolErrorKind.Plan));
 
 	// Server off or not signed in (no Canva tools in the chat): the setup steps, and no tool is called.
 	const off = await session({}, '', ['todo']);
 	assert.deepEqual(off.calls, []);
-	assert.match(off.answer, /Sign in to Canva/);
+	assert.equal(off.answer, SETUP_SAY);
+});
 
-	// The scripted rounds follow the skill: questions of at most 4 with 2 to 5 options (checked while running), and the skills name every tool used.
+test('T-CANVA-UNIT-007 the skills name only tools Canva has today, and hold the messages and the blank page the code uses', () => {
 	const brief = skill('canva-brief');
 	const design = skill('canva-design');
-	for (const tool of ['generate-design', 'create-design-from-candidate', 'start-editing-transaction', 'perform-editing-operations', 'commit-editing-transaction', 'cancel-editing-transaction', 'export-design'])
+	for (const [name, text] of Object.entries({ brief, design })) {
+		// A Canva tool is a verb_noun name in backticks; Canva renamed them all once, from hyphens.
+		for (const [, tool] of text.matchAll(/`((?:create|read|edit|import|export|merge|copy|search|generate|resize|get|start|perform|commit|cancel|upload)[-_][a-z_-]+)`/g))
+			assert.ok((CANVA_TOOLS as readonly string[]).includes(tool), `${name}: ${tool}`);
+		assert.ok(text.includes(SETUP_SAY), name);
+	}
+	for (const tool of ['import_design_from_url', 'read_design', 'edit_design', 'merge_designs', 'create_upload_url', 'export_design', 'create_design'])
 		assert.ok(design.includes(`\`${tool}\``), tool);
-	for (const text of [brief, design]) assert.ok(text.includes(SETUP_SAY));
+	assert.ok(design.includes(BLANK));
+	assert.equal(readFileSync(new URL('../../assets/blank.pdf', import.meta.url), 'latin1').startsWith('%PDF-'), true);
 	assert.match(brief, /calls \*\*no Canva tool\*\*/);
-	assert.match(design, /Never choose for the user/);
 	for (const kind of [ToolErrorKind.Auth, ToolErrorKind.Plan]) assert.ok(design.includes(adviceFor(kind)!), kind);
 });

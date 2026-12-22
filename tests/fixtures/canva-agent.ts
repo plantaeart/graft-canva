@@ -2,15 +2,17 @@
 // plays the part of an agent following canva-design, with no LLM. It turns three kinds of user message into a scripted reply
 // (the fake agent then echoes it), calling the fake Canva server for real; every other message goes through untouched
 // (so "ask two", "mcptools" and "mcplist" keep working).
-//   "Confirm the brief"            -> generate-design, then lists the candidates and asks which one (no card yet)
-//   "I pick candidate <n>"         -> create-design-from-candidate, then a created design-card block
-//   "Use this headline: <text>"    -> start/perform/commit-editing-transaction, then an edited design-card block
+//   "Confirm the brief of <title>" -> composes a draft (an empty page, then its layers) and asks to save it (no card yet)
+//   "Save it"                      -> saves the draft, then a created design-card block
+//   "Use this headline: <text>"    -> replaces the live headline and saves, then an edited design-card block
 // After each card it records the design with AFE's `graft_data_put` (the `afe` MCP server the session was given), as the skill says.
 // FAKE_CANVA_LOG (the fake server's call log) is inherited from the environment.
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { recordKey, writeRecord, DesignStatus, type DesignRecord } from '../../core/design.ts';
+import { createDesign } from '../../core/compose.ts';
+import { blank, compose, draw, finish, open, type Call, type Made } from '../support/canva-steps.ts';
 import { McpClient } from '../support/mcp-client.ts';
 
 const here = (file: string) => new URL(file, import.meta.url).pathname;
@@ -23,8 +25,7 @@ process.on('SIGTERM', () => fake.kill());
 process.stdin.on('end', () => fake.kill());
 
 let client: McpClient | undefined;
-let job = '';
-let candidates: { candidate_id: string }[] = [];
+let draft: { made: Made; transaction: string } | undefined;
 let design: { id: string; title: string; url: string } | undefined;
 
 type SessionMcp = { name: string; command?: string; args?: string[]; env?: { name: string; value: string }[] };
@@ -43,36 +44,33 @@ async function card(status: string): Promise<string> {
 	if (put.isError) throw new Error(put.text);
 	return `\`\`\`afe:design-card\n${JSON.stringify(shown)}\n\`\`\``;
 }
-const call = async <T>(tool: string, args: Record<string, unknown>) => {
+const call: Call = async (tool, args) => {
 	client ??= await McpClient.start(here('./fake-canva-mcp.ts'));
-	return JSON.parse((await client.callTool(tool, args)).text) as T;
+	return client.callTool(tool, args);
 };
 
 async function reply(text: string): Promise<string | null> {
-	if (/^Confirm the brief/.test(text)) {
-		const { job: made } = await call<{ job: { id: string; result: { generated_designs: { candidate_id: string; url: string }[] } } }>('generate-design', { query: text });
-		job = made.id;
-		candidates = made.result.generated_designs;
-		return `Here are the candidates: ${made.result.generated_designs.map((c) => c.url).join(' and ')}. Which one do you want?`;
+	const brief = /^Confirm the brief of (.*)/.exec(text);
+	if (brief) {
+		const { design: poster, ...d } = createDesign();
+		d.page({ title: brief[1], width: 1080, height: 1350, background: '#f4e9d2' });
+		d.rect('band', { x: 0, y: 0, width: 1080, height: 300 }, '#1d2433');
+		d.live('headline', 'Headline', { x: 90, y: 700, width: 900, size: 96, color: '#1d2433' });
+		const made = await blank(call, poster);
+		draft = { made, transaction: await compose(call, made, poster, {}) };
+		return 'Here is the draft. Do you want to save it?';
 	}
-	const pick = /^I pick candidate (\d)/.exec(text);
-	if (pick) {
-		const { design_summary: d } = await call<{ design_summary: { id: string; title: string; urls: { edit_url: string } } }>('create-design-from-candidate', {
-			job_id: job,
-			candidate_id: candidates[Number(pick[1]) - 1].candidate_id
-		});
-		design = { id: d.id, title: d.title, url: d.urls.edit_url };
-		return `I made it.\n\n${await card(DesignStatus.Created)}\n`;
+	if (/^Save it/.test(text) && draft) {
+		await finish(call, draft.transaction, 'commit');
+		design = { id: draft.made.id, title: draft.made.title, url: draft.made.urls.edit_url };
+		return `I saved it.\n\n${await card(DesignStatus.Created)}\n`;
 	}
 	const headline = /^Use this headline: (.*)/.exec(text);
 	if (headline && design) {
-		const { transaction } = await call<{ transaction: { transaction_id: string } }>('start-editing-transaction', { design_id: design.id });
-		await call('perform-editing-operations', {
-			transaction_id: transaction.transaction_id,
-			page_index: 1,
-			operations: [{ type: 'replace_text', element_id: 'ELEMENT_1', text: headline[1] }]
-		});
-		await call('commit-editing-transaction', { transaction_id: transaction.transaction_id });
+		const { transaction, page } = await open(call, design.id);
+		const element = page.elements.find((e) => e.type === 'text')?.locator_id;
+		await draw(call, transaction, [{ type: 'replace_text', locator_id: element, text: headline[1] }]);
+		await finish(call, transaction, 'commit');
 		return `Done, the headline now says "${headline[1]}".\n\n${await card(DesignStatus.Edited)}\n`;
 	}
 	return null;
