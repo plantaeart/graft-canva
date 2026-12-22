@@ -1,36 +1,26 @@
 // A fake Canva MCP server over stdio (newline-delimited JSON-RPC), for tests. Run: node tests/fixtures/fake-canva-mcp.ts
-// Tool names are Canva's (canva.dev/docs/apps/mcp/tools); the answers keep the shapes of their examples, with placeholder ids.
-// Implemented: generate-design, create-design-from-candidate, start-editing-transaction, perform-editing-operations,
-// commit-editing-transaction, cancel-editing-transaction, export-design. Every other listed tool answers an error.
+// Tool names and answer shapes are those of https://mcp.canva.com/mcp on 2026-12-22, with placeholder ids.
+// Implemented: import_design_from_url, create_upload_url, read_design, edit_design, merge_designs, export_design, create_design,
+// get_create_design_async_job. Every other listed tool answers an error.
 // Environment:
 //   FAKE_CANVA_LOG=<file>      appends one JSON line per tools/call: { seq, tool, args } (what a test counts).
 //   FAKE_CANVA_STARTED_FILE=<file>  written when the server starts (a test proves nothing started by itself).
-//   FAKE_CANVA_FAIL=<tool>=<kind>,...  that tool answers an error of kind auth ("Unauthorized (401)…"), plan ("…requires Canva Pro")
-//                              or error ("Internal error"); a tool listed twice fails every time.
-// Element ids of a transaction: ELEMENT_1 (the headline) and ELEMENT_2; any other id in an operation fails that operation.
+//   FAKE_CANVA_FAIL=<tool>=<kind>,...  that tool answers an error of kind auth, plan ("…requires Canva Pro") or error ("Internal error").
+// A design holds pages and elements; an operation on an element id that is not on the page fails that operation.
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
-
-export const CANVA_TOOLS = [
-	'upload-asset-from-url', 'get-assets', 'create-upload-url', 'autofill-design', 'get-brand-template-dataset',
-	'get-design-dataset', 'search-brand-templates', 'list-brand-kits', 'create-design-from-brand-template',
-	'create-brand-template-draft', 'publish-brand-template', 'comment-on-design', 'reply-to-comment', 'list-comments',
-	'list-replies', 'search-designs', 'get-design', 'get-design-pages', 'get-design-content', 'get-presenter-notes',
-	'get-export-formats', 'generate-design', 'create-design-from-candidate', 'create-design', 'get-create-design-async-job',
-	'copy-design', 'merge-designs', 'import-design-from-url', 'resolve-shortlink', 'export-design', 'generate-image',
-	'get-generate-image-job', 'remove-background', 'separate-image-layers', 'get-separate-image-layers-job',
-	'create-folder', 'list-folder-items', 'search-folders', 'move-item-to-folder', 'resize-design',
-	'start-editing-transaction', 'perform-editing-operations', 'commit-editing-transaction', 'cancel-editing-transaction',
-	'get-design-thumbnail', 'help'
-] as const;
+import { CANVA_TOOLS } from '../support/canva-tools.ts';
 
 type Args = Record<string, unknown>;
 type Answer = { text: string; error?: boolean };
+type Element = { type: string; locator_id: string };
+type Page = { id: string; dimensions: { width: number; height: number }; elements: Element[] };
+type Design = { id: string; title: string; pages: Page[] };
 const ok = (value: unknown): Answer => ({ text: JSON.stringify(value) });
 const fail = (text: string): Answer => ({ text, error: true });
 
 const FAILURES: Record<string, string> = {
-	auth: 'Unauthorized (401): sign in to Canva again',
+	auth: 'MCP server requires authentication',
 	plan: 'This tool requires Canva Pro',
 	error: 'Internal error'
 };
@@ -41,76 +31,101 @@ const failing = new Map(
 		.map((pair) => pair.split('=') as [string, string])
 );
 
-const transactions = new Map<string, 'open' | 'committed' | 'cancelled'>();
+const designs = new Map<string, Design>();
+/** The open transactions, each with its own draft of the design. */
+const drafts = new Map<string, Design>();
 let seq = 0;
-let created = 0;
+let count = 0;
+const next = (prefix: string) => `${prefix}${String(++count).padStart(3, '0')}`;
+const page = (width: number, height: number): Page => ({ id: next('PB'), dimensions: { width, height }, elements: [] });
+function make(title: string, elements: string[] = []): Design {
+	const only = page(800, 1066);
+	only.elements = elements.map((type) => ({ type, locator_id: `${only.id}-${next('LB')}` }));
+	const design = { id: next('DAFFAKE_'), title, pages: [only] };
+	designs.set(design.id, design);
+	return design;
+}
+const summary = ({ id, title, pages }: Design) => ({
+	id,
+	title,
+	urls: { edit_url: `https://www.canva.com/d/${id}_EDIT`, view_url: `https://www.canva.com/d/${id}_VIEW` },
+	page_count: pages.length
+});
+
+const INSERTS: Record<string, string> = { insert_shape: 'shape', insert_fill: 'image', add_text: 'text' };
+/** Applies one operation to the draft; returns what is wrong with it. */
+function apply(draft: Design, index: number, op: Args): string | undefined {
+	if (op.type === 'update_title') return void (draft.title = String(op.title));
+	if (op.type === 'add_page') return void draft.pages.push(page(Number(op.width), Number(op.height)));
+	const current = draft.pages[index - 1];
+	const made = INSERTS[String(op.type)];
+	if (made) {
+		if (op.page_id !== current?.id) return `Page ${String(op.page_id)} not found`;
+		current.elements.push({ type: made, locator_id: `${current.id}-${next('LB')}` });
+	} else if (!current?.elements.some((element) => element.locator_id === op.locator_id)) return `Element ${String(op.locator_id)} not found`;
+}
 
 const handlers: Record<string, (args: Args) => Answer> = {
-	'generate-design': () =>
-		ok({
-			job: {
-				id: 'job_1',
-				status: 'success',
-				result: {
-					generated_designs: ['1', '2'].map((n) => ({
-						candidate_id: `dg-${n}`,
-						url: `https://www.canva.com/d/CANDIDATE${n}`,
-						thumbnails: [{ url: `https://design.canva.ai/CANDIDATE${n}` }]
-					}))
-				}
-			}
-		}),
-	'create-design-from-candidate': ({ candidate_id, job_id }) => {
-		if (job_id !== 'job_1' || (candidate_id !== 'dg-1' && candidate_id !== 'dg-2'))
-			return fail('Unknown candidate or job');
-		const id = `DAFFAKE${String(++created).padStart(3, '0')}`;
+	import_design_from_url: ({ url, name }) =>
+		String(url).startsWith('https://')
+			? ok({ job: { id: 'job_1', status: 'success', result: { designs: [summary(make(String(name ?? 'Untitled')))] } } })
+			: fail('url must be a public https address'),
+	create_upload_url: () => ok({ uploadUrl: `https://www.canva.com/_blob/upload/${next('U')}`, httpMethod: 'POST' }),
+	read_design: ({ design_id, open_transaction }) => {
+		const design = designs.get(String(design_id));
+		if (!design) return fail('Design not found');
+		if (!open_transaction) return ok({ design_metadata: summary(design), design_content: '' });
+		const id = next('7');
+		drafts.set(id, structuredClone(design));
 		return ok({
-			design_summary: {
-				id,
-				title: `Fake design ${candidate_id}`,
-				urls: { edit_url: `https://www.canva.com/d/${id}_EDIT`, view_url: `https://www.canva.com/d/${id}_VIEW` },
-				page_count: 1
-			}
+			design_metadata: summary(design),
+			transaction: { transaction_id: id },
+			design_content: { title: design.title, pages: design.pages.map((p) => ({ type: 'fixed', isEditable: true, ...p })) }
 		});
 	},
-	'start-editing-transaction': ({ design_id }) => {
-		if (typeof design_id !== 'string') return fail('design_id is required');
-		const id = `TXN_${transactions.size + 1}`;
-		transactions.set(id, 'open');
+	edit_design: ({ transaction_id, page_index, operations, finalize }) => {
+		const id = String(transaction_id);
+		const draft = drafts.get(id);
+		if (!draft) return fail('No open transaction');
+		if (finalize === 'commit' || finalize === 'cancel') {
+			if (operations) return fail(`${finalize} cannot be sent with operations`);
+			if (finalize === 'commit') designs.set(draft.id, draft);
+			drafts.delete(id);
+			return ok({ status: finalize === 'commit' ? 'committed' : 'cancelled', transaction_id: id });
+		}
+		const index = Number(page_index);
+		const results = (Array.isArray(operations) ? (operations as Args[]) : []).map((op) => {
+			const problem = apply(draft, index, op);
+			return { status: problem ? 'failed' : 'applied_unverified', operation_info: { type: op.type }, ...(problem ? { message: problem } : {}) };
+		});
 		return ok({
-			transaction: { status: 'open', transaction_id: id },
-			edit_design_url: `https://www.canva.com/d/${design_id}_EDIT`,
-			richtexts: [1, 2].map((n) => ({
-				page_index: 1,
-				regions: [{ type: 'character', text: n === 1 ? 'Headline' : 'Subtitle' }],
-				element_id: `ELEMENT_${n}`
-			}))
+			status: 'edits_unverified',
+			page_index: index,
+			thumbnail_urls: [`https://export-download.canva.com/${draft.id}`],
+			document: { title: draft.title, page: draft.pages[index - 1], total_pages: draft.pages.length },
+			edit_operation_results: results
 		});
 	},
-	'perform-editing-operations': ({ transaction_id, operations }) => {
-		if (transactions.get(String(transaction_id)) !== 'open') return fail('No open transaction');
-		const ops = Array.isArray(operations) ? (operations as Args[]) : [];
-		return ok({
-			edit_operation_results: ops.map((op) => ({
-				status: op.element_id === 'ELEMENT_1' || op.element_id === 'ELEMENT_2' ? 'success' : 'error',
-				operation_info: { type: op.type, element_id: op.element_id },
-				...(op.element_id === 'ELEMENT_1' || op.element_id === 'ELEMENT_2' ? {} : { message: `Element ${String(op.element_id)} not found` })
-			}))
-		});
+	merge_designs: ({ design_id, operations }) => {
+		const design = designs.get(String(design_id));
+		if (!design) return fail('Design not found');
+		for (const op of operations as Args[]) {
+			if (op.type !== 'delete_pages') return fail(`${String(op.type)} is not available in the fake server`);
+			design.pages = design.pages.filter((_, i) => !(op.page_numbers as number[]).includes(i + 1));
+		}
+		return ok({ job: { id: 'job_2', status: 'success', result: { design: summary(design) } } });
 	},
-	'commit-editing-transaction': ({ transaction_id }) => end(transaction_id, 'committed'),
-	'cancel-editing-transaction': ({ transaction_id }) => end(transaction_id, 'cancelled'),
-	'export-design': ({ design_id, format }) =>
-		typeof design_id === 'string' && typeof format === 'string'
-			? ok({ job: { id: 'job_2', status: 'success', urls: [`https://export-download.canva.com/${design_id}.${format}`] } })
-			: fail('design_id and format are required')
+	export_design: ({ design_id, format }) => {
+		const type = (format as { type?: string } | undefined)?.type;
+		return designs.has(String(design_id)) && type
+			? ok({ job: { id: 'job_3', status: 'success', urls: [`https://export-download.canva.com/${String(design_id)}.${type}`] } })
+			: fail('design_id and format are required');
+	},
+	create_design: ({ brief }) =>
+		typeof brief === 'string' ? ok({ job_id: 'job_4', continuation_token: 'token_1', polling_policy: { wait_seconds: 0 } }) : fail('brief is required'),
+	get_create_design_async_job: ({ job_id }) =>
+		job_id === 'job_4' ? ok({ job: { id: 'job_4', status: 'success', result: { design: summary(make('Generated design', ['text'])) } } }) : fail('Unknown job')
 };
-
-function end(id: unknown, status: 'committed' | 'cancelled'): Answer {
-	if (transactions.get(String(id)) !== 'open') return fail('No open transaction');
-	transactions.set(String(id), status);
-	return ok({ transaction: { id, status } });
-}
 
 function call(tool: string, args: Args): Answer {
 	if (process.env.FAKE_CANVA_LOG) appendFileSync(process.env.FAKE_CANVA_LOG, `${JSON.stringify({ seq: ++seq, tool, args })}\n`);
