@@ -4,6 +4,8 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
 - Designs are composed with code (drawings, lettering from Google Fonts, Canva elements by id) and land in Canva as separate layers; Canva's AI generation is used only when you ask for it
 - You see each draft and approve it before it is saved
 - The skills follow the tools Canva's server has today (it renamed them all); a test compares the two
