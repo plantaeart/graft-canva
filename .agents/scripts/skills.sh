@@ -3,6 +3,9 @@
 set -eu
 cd "$(dirname "$0")/../.."
 
+# The skills CLI, pinned: a new release must not run here unread.
+skills=skills@1.12.2
+
 cmd=${1:-}
 [ $# -gt 0 ] && shift
 case "$cmd" in
@@ -16,11 +19,11 @@ add)
 		shift
 		n=$((n - 1))
 	done
-	exec npx --yes skills add "$source" "$@" -a universal -y --copy
+	exec npx "$skills" add "$source" "$@" -a universal -y --copy
 	;;
-update) exec npx --yes skills update -p -y ;;
-install) exec npx --yes skills experimental_install ;;
-list) exec npx --yes skills list ;;
+update) exec npx "$skills" update -p -y ;;
+install) exec npx "$skills" experimental_install ;;
+list) exec npx "$skills" list ;;
 *)
 	echo "usage: skills.sh add <source> <skill>... | update | install | list" >&2
 	exit 2
