@@ -4,6 +4,11 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-26
+
+- A new `afe-graft-security` skill says how to write a Graft that passes AFE's safety check
+- The skills helper runs the skills CLI at an exact version
+
 ## [0.3.0] - 2026-12-22
 
 - Designs are composed with code (drawings, lettering from Google Fonts, Canva elements by id) and land in Canva as separate layers; Canva's AI generation is used only when you ask for it
